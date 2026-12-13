@@ -30,7 +30,14 @@ rejected.write.mode("overwrite").parquet("data/rejected")
 
 deduped = valid.dropDuplicates(["event_id"])  
 
-clean = deduped.withColumn("event_date", F.to_date("event_time"))  
+clean = deduped.withColumn("event_date", F.to_date("event_time"))
+(
+    clean.repartition("event_date")
+    .write
+    .mode("overwrite")
+    .partitionBy("event_date")
+    .parquet("data/clean")
+)
 
 (
     clean.write
