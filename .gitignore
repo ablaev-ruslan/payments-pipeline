@@ -1,0 +1,8 @@
+.venv/
+*.json
+data/
+*.parquet
+target/
+logs/
+.env
+__pycache__/
