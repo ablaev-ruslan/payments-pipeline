@@ -39,13 +39,6 @@ clean = deduped.withColumn("event_date", F.to_date("event_time"))
     .parquet("data/clean")
 )
 
-(
-    clean.write
-    .mode("overwrite") 
-    .partitionBy("event_date")  
-    .parquet("data/clean") 
-)
-
 valid_count = valid.count() 
 clean_count = spark.read.parquet("data/clean").count() 
 
