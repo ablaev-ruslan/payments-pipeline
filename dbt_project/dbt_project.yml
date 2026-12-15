@@ -7,3 +7,18 @@ test-paths: ["tests"]
 macro-paths: ["macros"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
+seeds:  
+  payments:  
+    dim_provider:  
+      +column_types:  
+        provider: string  
+        provider_name: string  
+    dim_country:  
+      +column_types:
+        country: string  
+        country_name: string  
+        currency: string  
+    dim_mcc:  
+      +column_types:
+        mcc: string  
+        mcc_name: string  

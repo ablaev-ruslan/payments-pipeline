@@ -1,0 +1,5 @@
+provider,provider_name
+stripe,Stripe
+adyen,Adyen
+paypal,PayPal
+payfast,PayFast
