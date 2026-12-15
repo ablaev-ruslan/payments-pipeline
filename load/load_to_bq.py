@@ -1,27 +1,33 @@
-import glob  # поиск файлов по шаблону
+import argparse
+import glob
 
-from google.cloud import bigquery  
+from google.cloud import bigquery
 
-PROJECT = "myproject1-233717" 
-TABLE = f"{PROJECT}.raw.payment_events"  
-FOLDER = "data/bq_load" 
+PROJECT = "myproject1-233717"
 
-client = bigquery.Client(project=PROJECT)  
+parser = argparse.ArgumentParser()
+parser.add_argument("--folder", required=True)
+parser.add_argument("--table", required=True)
+args = parser.parse_args()
 
-files = sorted(glob.glob(f"{FOLDER}/part-*.parquet"))
+TABLE = f"{PROJECT}.{args.table}"
+
+client = bigquery.Client(project=PROJECT)
+
+files = sorted(glob.glob(f"{args.folder}/part-*.parquet"))
 print("files to load:", len(files))
 
-for i, path in enumerate(files): 
+for i, path in enumerate(files):
     disposition = (
-        bigquery.WriteDisposition.WRITE_TRUNCATE if i == 0  
-        else bigquery.WriteDisposition.WRITE_APPEND 
+        bigquery.WriteDisposition.WRITE_TRUNCATE if i == 0
+        else bigquery.WriteDisposition.WRITE_APPEND
     )
     job_config = bigquery.LoadJobConfig(
-        source_format=bigquery.SourceFormat.PARQUET,  
-        write_disposition=disposition,  
+        source_format=bigquery.SourceFormat.PARQUET,
+        write_disposition=disposition,
         time_partitioning=bigquery.TimePartitioning(field="event_date"),
     )
-    with open(path, "rb") as f: 
-        job = client.load_table_from_file(f, TABLE, job_config=job_config)  
+    with open(path, "rb") as f:
+        job = client.load_table_from_file(f, TABLE, job_config=job_config)
     job.result()
     print(f"loaded {i + 1}/{len(files)}: {path}")

@@ -1,36 +1,28 @@
 from pyspark.sql import SparkSession  
-from pyspark.sql import functions as F  
+from cleaning import is_valid, add_event_date
+
 
 spark = (
     SparkSession.builder
     .appName("clean_history") 
     .master("local[4]") 
     .config("spark.driver.memory", "4g") 
-    .config("spark.sql.shuffle.partitions", "8")  
+    .config("spark.sql.shuffle.partitions", "8")
+    .config("spark.sql.session.timeZone", "UTC")
     .getOrCreate()
 )
-
-VALID_TYPES = ["authorization", "capture", "refund", "chargeback"]
 
 raw = spark.read.parquet("data/history")  
 raw_count = raw.count()
 
-is_valid = (
-    F.col("transaction_id").isNotNull() 
-    & F.col("event_id").isNotNull() 
-    & (F.col("amount") > 0)  
-    & F.col("event_type").isin(VALID_TYPES) 
-    & F.col("event_time").isNotNull() 
-)  
-
-valid = raw.filter(is_valid)  
-rejected = raw.filter(~is_valid)  
+valid = raw.filter(is_valid())  # is_valid теперь функция, поэтому со скобками
+rejected = raw.filter(~is_valid())  # то же условие с отрицанием: всё, что не прошло проверку
 
 rejected.write.mode("overwrite").parquet("data/rejected")  
 
 deduped = valid.dropDuplicates(["event_id"])  
 
-clean = deduped.withColumn("event_date", F.to_date("event_time"))
+clean = add_event_date(deduped)
 (
     clean.repartition("event_date")
     .write

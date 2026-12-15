@@ -1,6 +1,7 @@
 import json
 import random
 import time
+import sys 
 from datetime import datetime, timezone
 
 from confluent_kafka import Producer
@@ -37,4 +38,5 @@ def main(n_transactions=1000, pause=0.01):
 
 
 if __name__ == "__main__":
-    main()
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
+    main(n_transactions=n)
