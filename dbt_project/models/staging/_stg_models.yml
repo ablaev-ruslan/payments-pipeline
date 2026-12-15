@@ -1,0 +1,39 @@
+version: 2  
+
+models:
+  - name: stg_payment_events  
+    description: "History and stream events in one view, latency_ms cast to INT64"  
+    columns:
+      - name: event_id  
+        description: "Unique event id"  
+        data_tests:  
+          - unique  
+          - not_null  
+      - name: transaction_id
+        description: "Transaction id, the Kafka key"
+        data_tests:
+          - not_null  
+      - name: event_type
+        description: "authorization, capture, refund or chargeback"
+        data_tests:
+          - accepted_values:  
+              arguments:  
+                values: ["authorization", "capture", "refund", "chargeback"]  
+      - name: provider
+        description: "Payment provider"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["stripe", "adyen", "paypal", "payfast"]  
+      - name: country
+        description: "Country of the transaction"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["US", "DE", "GB", "UA", "BR"]  
+      - name: record_source
+        description: "history or stream"
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["history", "stream"]  

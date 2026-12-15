@@ -1,0 +1,9 @@
+version: 2  # версия формата файла dbt
+
+sources:
+  - name: raw  # имя источника; в моделях будем писать source('raw', ...)
+    database: myproject1-233717  # проект GCP
+    schema: raw  # датасет в BigQuery, где лежат сырые таблицы
+    tables:
+      - name: payment_events  # история: Spark -> Parquet -> BigQuery, 11 505 205 строк
+      - name: payment_events_stream  # стрим из Kafka, 12 442 строки на момент загрузки
