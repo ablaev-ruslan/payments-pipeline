@@ -1,0 +1,44 @@
+version: 2  
+
+models:
+  - name: fact_transactions  
+    description: "One row per transaction: authorization params plus capture, refund and chargeback flags"  
+    columns:
+      - name: transaction_id
+        description: "Transaction id, one row per value"
+        data_tests:
+          - unique  
+          - not_null  
+      - name: transaction_date
+        description: "UTC date of the authorization, partition column"
+        data_tests:
+          - not_null  
+      - name: authorized_at
+        description: "Authorization time"
+        data_tests:
+          - not_null  
+      - name: is_approved
+        description: "True if the authorization was approved"
+        data_tests:
+          - not_null  
+      - name: provider
+        description: "Payment provider"
+        data_tests:
+          - relationships:  
+              arguments:
+                to: ref('dim_provider')  
+                field: provider
+      - name: country
+        description: "Country of the transaction"
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_country')  
+                field: country
+      - name: mcc
+        description: "Merchant category code, about 2% are missing"
+        data_tests:
+          - relationships:  
+              arguments:
+                to: ref('dim_mcc')  
+                field: mcc
